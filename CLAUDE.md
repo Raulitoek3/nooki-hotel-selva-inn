@@ -189,6 +189,23 @@ Revisa todas las vistas en escritorio (1440 px) y celular (390 px, sin scroll de
 - Pedir al distribuidor de ZKTeco en Perú el **SDK / interfaz PMS** de ZKBiolock para el CR60W, compatible con la versión instalada y con el **mismo código de hotel**. Plan B: grabar a mano en ZKBiolock. **No** escribir en la base de ZKBiolock ni automatizar clics.
 - Falta: tabla en Ajustes de equivalencia habitación Nooki ↔ habitación ZKBiolock.
 
+### Documentos de ZKTeco revisados (19/12/2026)
+Raúl pasó tres PDF: la *Guía de operación ZKBio CVSecurity SmartLock – Hotelería Offline* (jul 2025), las notas de la versión *ZKBioCVSecurity SmartLock 2026-06-09* y la tabla comparativa *ZKAccess 3.5 / ZKBio CVAccess / ZKBio CVSecurity*. Lo que dicen:
+- Hablan de **ZKBio CVSecurity SmartLock** (la "Solución de Hoteles" actual de ZKTeco), **no de ZKBiolock**. Usa el mismo equipo: grabador CR60W, tarjetas MIFARE S50 (huésped y ajuste) y S70 (bajar aperturas). Es una web local (puerto 8098, PostgreSQL incluido) con licencia **de pago perpetua**; pide Windows, 8 GB de RAM (mejor 16), Core i5 de 4 núcleos y 100 GB.
+- En la tabla comparativa, **solo CVSecurity tiene "API Restful"**. CVAccess (gratis) no la tiene y ZKAccess 3.5 está descontinuado.
+- La guía **no menciona API ni interfaz PMS** para el módulo de hotel: el check-in, la grabación de la tarjeta ("Escribir tarjeta"), la prórroga y el check-out ("Cancelar tarjeta") se hacen a mano en su pantalla. No se sabe si su API cubre el hotel: **hay que preguntarlo** al distribuidor.
+- CVSecurity también tiene reservas, cobros e "Imprimir factura". Eso **no se usa**: duplica al sistema del hotel y su factura no vale para SUNAT. Solo serviría para las tarjetas.
+- Pasarse de ZKBiolock a CVSecurity obliga a **reprogramar cada cerradura** con sus tarjetas de autorización, tiempo y habitación, salvo que el distribuidor confirme que conserva el mismo código de hotel. No migrar sin una razón (por ejemplo, que la API sirva).
+- Lo nuevo de la versión 2026-06-09 (hora de entrada y salida configurable entre 06:00 y 18:00, zonas públicas, MQTT, app H5) no cambia el plan. El MQTT y la app H5 son para cerraduras en línea, no para las LH6800.
+
+**Preguntas para el distribuidor** (las lleva Raúl):
+1. ¿El hotel tiene ZKBiolock o CVSecurity SmartLock? ¿Qué versión?
+2. ¿La API REST de CVSecurity sirve para el hotel offline (check-in con grabación en el CR60W, copia, prórroga, cambio de habitación, tarjeta perdida, cancelar en el check-out)? Pedir el documento o el Swagger. ¿Esa API necesita otra licencia?
+3. Si no sirve: ¿hay SDK del CR60W o interfaz PMS para ZKBiolock con el mismo código de hotel?
+4. Si hubiera que pasar a CVSecurity: precio de la licencia, ¿se conserva el código del hotel o se reprograman las 35 cerraduras?
+
+**Camino según la respuesta**: (A) la API de CVSecurity sirve → el puente de la PC llama a esa API local; (B) hay SDK → el puente graba con el SDK; (C) no hay nada → se graba a mano en el programa de ZKTeco y el sistema solo recuerda cuántas tarjetas grabar y cuáles anular.
+
 ## 7. WhatsApp (plan)
 
 - **Pedidos de reserva**: API oficial de WhatsApp Business (Meta), con la cuenta del hotel. Los mensajes llegan a una Edge Function (no a la PC). Un asistente pide fechas, personas, DNI y foto del pago; el pedido aparece en recepción ("En curso" / "Por confirmar"). **Recepción verifica el pago en la app del banco o Yape** antes de confirmar (una foto se puede falsificar). Al confirmar: reserva confirmada con origen WhatsApp, boleta del adelanto por Nooki y respuesta al cliente con el enlace del PDF. Rechazar con motivo; vence a las 24 h sin respuesta. Responder dentro de 24 h es gratis; mensajes iniciados por el hotel tienen costo de Meta (revisar precios al activarlo).
